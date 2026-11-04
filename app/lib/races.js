@@ -16,6 +16,7 @@ import { enrichmentForDisplay } from './enrichment.js'
 import { expectedMonthFromRows } from './format.js'
 import { tasteForDisplay, tasteSummary, tasteFlags, kidsFromTaste } from './taste.js'
 import { batchAppliesTo } from './edition.js'
+import { keepRetiredEvents, SITE_LAUNCH_ISO } from './pastRaces.js'
 // Canonical taste artifact (plan v3, KTD1 — committed JSON bundled into the site
 // build; the MCP bundles the same file). Keyed by race_url::town.
 import tasteProfiles from '../../docs/enrichment/2026-batch/parsed/taste.json'
@@ -116,7 +117,9 @@ function parsePrice(priceStr) {
 // Grouping key: (race_url, town) — same as parse-csv.py used to do for
 // the static races.json. Two distances of "Volta a Peramola" in Peramola
 // with the same URL collapse into a single card with multiple chips.
-function groupRowsIntoEvents(rows) {
+// `reservedIds` lets a second grouping pass (retired races, see getRetiredRaces)
+// never steal a slug from the live pass: a live event always keeps its URL.
+function groupRowsIntoEvents(rows, reservedIds = []) {
   const groups = new Map()
   const order = []
 
@@ -132,7 +135,7 @@ function groupRowsIntoEvents(rows) {
     groups.get(key).push(row)
   }
 
-  const usedIds = new Set()
+  const usedIds = new Set(reservedIds)
   const events = []
 
   for (const key of order) {
@@ -253,6 +256,11 @@ function groupRowsIntoEvents(rows) {
     }
     if (soldOut) event.soldOut = true
     if (kidsRun) event.kidsRun = true
+    // When the scraper last saw any row of this event — the honest "as of"
+    // for a retired page, and the gate that keeps never-public events unminted.
+    const lastSeen = groupRows.reduce(
+      (m, r) => (r.last_seen && (!m || r.last_seen > m) ? r.last_seen : m), null)
+    if (lastSeen) event.lastSeen = lastSeen
 
     events.push(event)
   }
@@ -345,6 +353,37 @@ export async function getRaces() {
 
 // Get the timestamp of the most recent successful scrape, used in the
 // footer's "Last updated" label so users can see how fresh the data is.
+// Retired races: events the source calendar has dropped (status REMOVED) or
+// marks suspended (SUSPESA) whose page was public at some point — so their URLs
+// keep answering instead of 404ing the week after the event. They never appear on the homepage; they
+// exist for the people and assistants who arrive by name. Rules in
+// app/lib/pastRaces.js; the page says "past edition" / "no longer listed".
+export async function getRetiredRaces(liveEvents) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error(
+      'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set for the build',
+    )
+  }
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false },
+  })
+  const { data, error } = await supabase
+    .from('races')
+    .select('*')
+    .eq('source', 'ultrescatalunya')
+    .in('status', ['REMOVED', 'SUSPESA'])
+    .gte('last_seen', SITE_LAUNCH_ISO)
+  if (error) throw new Error(`Supabase fetch (retired) failed: ${error.message}`)
+
+  const grouped = groupRowsIntoEvents(data || [], liveEvents.map(e => e.id))
+  const retired = keepRetiredEvents(grouped, liveEvents)
+  for (const ev of retired) {
+    const t = tasteForDisplay(tasteByEvent.get(`${(ev.url || '').trim()}::${(ev.town || '').trim()}`))
+    if (t) ev.taste = t
+  }
+  return retired
+}
+
 export async function getLastUpdated() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null
 

@@ -42,7 +42,21 @@ all differ from your training data. Read the relevant guide in
    drive time is null until the "New town" runbook (README) is run. The
    site→towns migration is deliberately deferred (enrichment plan, Scope Boundaries).
 
-## Deployment state (last verified 2026-09-12)
+## Deployment state (last verified 2026-11-02)
+
+**Past-race pages + slug aliases — BUILT on `fix/past-race-pages`, NOT merged (2026-11-02).**
+Race URLs used to 404 the Monday after the event (REMOVED rows leave `getRaces()`,
+`dynamicParams=false`); 90 such URLs were still drawing ~1,000 bot fetches a month
+(`docs/seo/tracker.md`, 2026-11-02 rows). Now `getRetiredRaces(live)` rebuilds
+every REMOVED event whose page was ever public (last seen ≥ 2026-08-20, no
+collision with a live event — a live event always keeps its slug), the page shows
+a "Past edition" / "No longer listed" ribbon (Event JSON-LD kept for past editions,
+dropped for unlisted), the sitemap lists them at priority 0.3, and an unknown slug
+308s to the one id it loosely matches (`moontrail-llavaneres` → `moon-trail-llavaneres`)
+or 404s. Pure rules + tests in `app/lib/pastRaces.js`; node suite 144. Homepage
+and MCP untouched (retired events never enter `getRaces()`). Merge = deploy.
+Context: Google impressions collapsed on 23 Sep 2026 (spam update, 24 Sep) — see
+the tracker; the SEO loop's open decision is `docs/open-loops.md` L20.
 
 **Design port (study identity) — merged to `main` 2026-09-12 (site auto-deploys).**
 The homepage renders the design study's layout on live data: masthead → hero →

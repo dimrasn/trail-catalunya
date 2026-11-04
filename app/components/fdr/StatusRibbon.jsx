@@ -2,7 +2,13 @@
 // difficulty). Absent entirely when there is nothing to say.
 export default function StatusRibbon({ kind, detail }) {
   if (!kind) return null
-  const title = kind === 'cancelled' ? 'Cancelled' : 'Sold out'
+  const title = {
+    cancelled: 'Cancelled',
+    'sold-out': 'Sold out',
+    past: 'Past edition',
+    unlisted: 'No longer listed',
+    suspended: 'Suspended',
+  }[kind] || 'Notice'
   return (
     <div role="status" style={{
       background: 'var(--fdr-ink)', color: 'var(--fdr-ink-inverse)',

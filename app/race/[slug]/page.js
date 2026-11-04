@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { getRaces } from '../../lib/races.js'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { getRaces, getRetiredRaces } from '../../lib/races.js'
+import { resolveSlugAlias, pastKind, todayISO } from '../../lib/pastRaces.js'
 import {
   displayDate, formatDrive, distancesSummary,
   metadataDistancePart, completeMaxElevation, expectedDateLabel, MONTHS_SHORT,
@@ -16,11 +17,13 @@ import Provenance from '../../components/fdr/Provenance.jsx'
 import { buildRacePrompt, claudeUrl, chatgptUrl } from '../../components/askPrompt.js'
 import { SITE_URL } from '../../lib/site.js'
 
-// Static, one page per race, revalidated on the weekly-scrape deploy hook (24h
-// safety net matches the homepage). Only known slugs are served — an unknown
-// slug 404s rather than rendering an empty shell.
+// Static, one page per race (live AND retired — see app/lib/pastRaces.js),
+// revalidated on the weekly-scrape deploy hook (24h safety net matches the
+// homepage). `dynamicParams` is on only so an unknown slug can be checked
+// against the known ids once: a loose match redirects to the real page, anything
+// else is a real 404. Nothing is rendered from an unknown slug.
 export const revalidate = 86400
-export const dynamicParams = false
+export const dynamicParams = true
 
 // Build-time memo: the module loads once per build worker, so every race page
 // in that worker shares one Supabase pull instead of re-querying per page.
@@ -29,15 +32,24 @@ function allRaces() {
   if (!_racesPromise) _racesPromise = getRaces()
   return _racesPromise
 }
+let _retiredPromise = null
+function retiredRaces() {
+  if (!_retiredPromise) _retiredPromise = allRaces().then(live => getRetiredRaces(live))
+  return _retiredPromise
+}
 
+// Live first, then retired. A live event always wins its slug.
 async function findRace(slug) {
-  const races = await allRaces()
-  return races.find(r => r.id === slug) || null
+  const live = await allRaces()
+  const hit = live.find(r => r.id === slug)
+  if (hit) return hit
+  const retired = await retiredRaces()
+  return retired.find(r => r.id === slug) || null
 }
 
 export async function generateStaticParams() {
-  const races = await allRaces()
-  return races.map(r => ({ slug: r.id }))
+  const [live, retired] = await Promise.all([allRaces(), retiredRaces()])
+  return [...live, ...retired].map(r => ({ slug: r.id }))
 }
 
 export async function generateMetadata({ params }) {
@@ -59,7 +71,9 @@ export async function generateMetadata({ params }) {
 
   const dateStr = displayDate(race)
   const expected = dateStr ? null : expectedDateLabel(race.expectedMonth, race.expectedYear)
+  const kind = pastKind(race, todayISO())
   const description =
+    `${kind === 'past' ? 'Past edition. ' : kind === 'unlisted' ? 'No longer listed by the source calendar. ' : kind === 'suspended' ? 'Listed as suspended. ' : ''}` +
     `${race.name} trail race in ${race.town}, ${prov}` +
     `${dateStr ? ` on ${dateStr}` : expected ? ` — expected ${expected}` : ''}. ` +
     `${dist ? `Distances ${dist}${maxEl ? `, up to ${maxEl} m D+` : ''}. ` : ''}` +
@@ -183,8 +197,19 @@ const td = { fontFamily: 'var(--fdr-mono)', fontSize: '14px', color: 'var(--fdr-
 export default async function RacePage({ params }) {
   const { slug } = await params
   const races = await allRaces()
-  const race = races.find(r => r.id === slug)
-  if (!race) notFound()
+  const race = await findRace(slug)
+  if (!race) {
+    // A guessed or mistyped slug: redirect only when it means exactly one page.
+    const retired = await retiredRaces()
+    const alias = resolveSlugAlias(slug, [...races, ...retired].map(r => r.id))
+    if (alias) permanentRedirect(`/race/${alias}`)
+    notFound()
+  }
+
+  // 'past' = the edition is over; 'unlisted' = the source dropped it while its
+  // date was still ahead or unknown. Either way the page stays up and says so.
+  const kind = pastKind(race, todayISO())
+  const lastSeenStr = race.lastSeen ? displayDate({ date: race.lastSeen.slice(0, 10) }) : null
 
   const prov = PROVINCE_TITLE[race.province] || race.province
   const dateStr = displayDate(race)
@@ -205,7 +230,10 @@ export default async function RacePage({ params }) {
   const band = driveBand(race.driveMinutes)
   const related = relatedRaces(races, race)
   const prompt = buildRacePrompt(race)
-  const ld = eventJsonLd(race)
+  // A past edition's listed facts are still what was listed, so its Event schema
+  // stays. An unlisted or suspended race's real status is unknown to us — no
+  // schema rather than a guessed eventStatus.
+  const ld = kind === 'unlisted' || kind === 'suspended' ? null : eventJsonLd(race)
   const jsonLd = ld ? JSON.stringify(ld).replace(/</g, '\\u003c') : null
   const editorialRest = (race.taste?.editorial || []).filter(e => e.key !== 'unique')
 
@@ -220,10 +248,16 @@ export default async function RacePage({ params }) {
       {/* TIER 0 — status. Event-level flag is all the data has; per-distance
           availability is not invented. */}
       <StatusRibbon
-        kind={cancelled ? 'cancelled' : race.soldOut ? 'sold-out' : null}
+        kind={cancelled ? 'cancelled' : kind || (race.soldOut ? 'sold-out' : null)}
         detail={cancelled
           ? 'Listed as cancelled — confirm on the official site.'
-          : 'Check the official site for remaining distances.'}
+          : kind === 'past'
+            ? `Listed for ${dateStr}, which has passed. The next date is not published yet — check the organizer.`
+            : kind === 'unlisted'
+              ? `The source calendar stopped listing this race${lastSeenStr ? ` on ${lastSeenStr}` : ''}. It may be cancelled, moved or renamed — confirm with the organizer.`
+              : kind === 'suspended'
+                ? 'The source calendar marks this race as suspended (suspesa). Confirm with the organizer.'
+                : 'Check the official site for remaining distances.'}
       />
 
       {/* TIER 1 — identity + verdict */}
