@@ -1,0 +1,240 @@
+<title>Trailraces December Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 760px), answer first, evidence in drawers. Tokens follow trailraces.cat's own identity. */
+:root {
+  --bg: #F7F6F1; --surface: #FFFFFF; --ink: #1F1D1A; --muted: #5F5A52; --rule: #DDD8CC;
+  --accent: #A8412A; --accent-soft: #F3E3DC; --ok: #2F6B3F; --warn: #8A5A00; --bad: #A8412A;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171614; --surface: #201F1C; --ink: #EDEAE3; --muted: #A9A398; --rule: #3A3732;
+  --accent: #E08A6F; --accent-soft: #3A2620; --ok: #7CC48E; --warn: #E3B35A; --bad: #E08A6F; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171614; --surface: #201F1C; --ink: #EDEAE3; --muted: #A9A398; --rule: #3A3732;
+  --accent: #E08A6F; --accent-soft: #3A2620; --ok: #7CC48E; --warn: #E3B35A; --bad: #E08A6F; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 32px; }
+.kicker { font: 500 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+h1 { font: 800 clamp(28px, 6vw, 40px)/1.1 var(--display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 700 21px/1.25 var(--display); margin: 0 0 12px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 12px; }
+.bluf { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); padding: 20px; border-radius: 4px; display: flex; flex-direction: column; gap: 10px; }
+.bluf p { font-size: 17px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { border-top: 2px solid var(--ink); padding-top: 8px; }
+.stat b { display: block; font: 800 28px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+th { font: 500 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font: 500 11px/1 var(--mono); padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.open { color: var(--bad); } .pill.done { color: var(--ok); } .pill.watch { color: var(--warn); }
+.src { font-size: 12px; color: var(--muted); }
+ol.asks { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+ol.asks li { padding-left: 4px; }
+ol.asks b { font-weight: 700; }
+.who { font: 500 12px var(--mono); color: var(--accent); }
+details { border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+summary { cursor: pointer; padding: 14px 16px; font: 700 15px/1.3 var(--display); min-height: 44px; box-sizing: border-box; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+details ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 16px; }
+figcaption { font: 700 15px/1.3 var(--display); margin-bottom: 8px; }
+svg text { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
+.chartscroll { overflow-x: auto; }
+svg .lbl { fill: var(--ink); font-weight: 500; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+code { font-family: var(--mono); font-size: .9em; }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="kicker">trailraces.cat · status read 12 Dec 2026</p>
+    <h1>2027 is live; the audience is small and the safety net is still missing</h1>
+  </header>
+
+  <div class="bluf">
+    <p><b>2027 calendar shipped today.</b> 569 races from January to August 2027 are on the site and the AI-agent server. The site now has 391 race pages, up from 98. Bing and its partners were notified of all 394 site pages.</p>
+    <p><b>The system runs, but nothing would catch a silent failure.</b> Every Monday scrape since 2 Nov succeeded. None of the November safeguards (alarm, write lock, publish checks) are live yet.</p>
+    <p><b>About 30 real people a week visit.</b> Google referrals fell from about 117 a week in early September to about 16. ChatGPT users opening our pages fell from 175 a week to 3–5. Most of the fall started on 23 Sep, when Google dropped the site from position 11 to 40.</p>
+    <p><b>The ask:</b> approve merging the November safeguards and the past-race-pages fix before the 21 Dec scrape (details at the bottom).</p>
+  </div>
+
+  <section>
+    <h2>The 2027 calendar now flows in automatically every Monday</h2>
+    <div class="stats">
+      <div class="stat"><b>569</b><span>2027 races added (2 Jan–15 Aug 2027)</span></div>
+      <div class="stat"><b>391</b><span>race pages in the sitemap, from 98</span></div>
+      <div class="stat"><b>46</b><span>new towns given a drive time</span></div>
+      <div class="stat"><b>26</b><span>January 2027 races the agent server returns</span></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>What changed</th><th>Fact · how it was checked</th></tr></thead>
+      <tbody>
+        <tr><td>The scraper reads this year's page and next year's</td><td>Forced run 12 Dec 17:12 UTC: 183 rows from 2026, 575 from 2027, 0 removed. In January it rolls to 2027 + 2028 on its own; next year's page may be missing until it is published.</td></tr>
+        <tr><td>A parser bug that put the town into "price"</td><td>The 2027 table has no price column. Fixed before publishing: 0 rows in the database have the town as price.</td></tr>
+        <tr><td>Prices are blank, 2026 included</td><td>The source itself dropped prices from its main tables. Blank is the true state, not a bug.</td></tr>
+        <tr><td>Drive times for 46 new towns, without paying for Google Maps</td><td>OpenStreetMap routing, calibrated on 30 towns that already had Google times: within 3.8% for the median town, 15% for 9 in 10. One point-to-point race (Vallter 2000 to Barcelona) stays "drive TBD".</td></tr>
+        <tr><td>2027 races do not inherit 2026 route maps or notes</td><td>Four 2027 editions would have shown last year's route. Checked live: none do.</td></tr>
+        <tr><td>Title and share image say "2026–27"</td><td>Live on trailraces.cat.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">Sources: <code>scrape_runs</code> run 45 and <code>races</code> (Supabase, 12 Dec); live sitemap and race pages; live agent server call (build 472454e).</p>
+  </section>
+
+  <section>
+    <h2>The system is healthy today, but the November safeguards never went live</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Item</th><th>Fact</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly scrape</td><td>5 of 5 Mondays since 2 Nov succeeded, plus today's run</td><td><span class="pill done">OK</span></td></tr>
+        <tr><td>Independent alarm if the calendar goes stale</td><td>Built on 2 Nov, never merged</td><td><span class="pill open">Open</span></td></tr>
+        <tr><td>Failure emails</td><td>The three email settings do not exist</td><td><span class="pill open">Open</span></td></tr>
+        <tr><td>Anyone with the public site key can fake a scrape record</td><td>Write access confirmed by a permission check, 12 Dec</td><td><span class="pill open">Open</span></td></tr>
+        <tr><td>Quality checks run before publishing</td><td>They still run after writing, and only warn</td><td><span class="pill open">Open</span></td></tr>
+        <tr><td>Agent server "what's on" without dates</td><td>Returned past November races (CTO review, 12 Dec)</td><td><span class="pill watch">Bug</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>Judgement: with four times as many pages, a silent failure now costs more. The fix exists and needs about an hour of merging plus your two GitHub settings.</p>
+  </section>
+
+  <section>
+    <h2>Real visitors are about 30 a week; the slide began with Google on 23 Sep</h2>
+    <figure>
+      <figcaption>ChatGPT users opening a trailraces.cat page, per week</figcaption>
+      <div class="chartscroll"><svg viewBox="0 0 680 230" role="img" aria-label="Line chart: ChatGPT user fetches per week fell from 175 in the week of 31 August to 3 to 5 a week in late November and December." style="width:100%;min-width:560px;height:auto;display:block">
+        <!-- x: 17 weeks from 17 Aug; 36px apart from x=50. y: 0..200 → 190..20 (0.85 px per fetch) -->
+        <g stroke="var(--rule)" stroke-width="1">
+          <line x1="50" y1="190" x2="640" y2="190"/><line x1="50" y1="105" x2="640" y2="105" stroke-dasharray="2 4"/><line x1="50" y1="20" x2="640" y2="20" stroke-dasharray="2 4"/>
+        </g>
+        <text x="42" y="194" text-anchor="end">0</text><text x="42" y="109" text-anchor="end">100</text><text x="42" y="24" text-anchor="end">200</text>
+        <rect x="320" y="20" width="108" height="170" fill="var(--accent-soft)"/>
+        <text x="374" y="36" text-anchor="middle" class="lbl">calendar frozen</text>
+        <line x1="257" y1="20" x2="257" y2="190" stroke="var(--ink)" stroke-dasharray="3 3"/>
+        <text x="252" y="182" text-anchor="end" class="lbl">Google demotion 23 Sep</text>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"
+          points="50,175.6 86,79.5 122,41.3 158,82.9 194,132.2 230,134.8 266,141.6 302,148.4 338,148.4 374,148.4 410,166.2 446,177.3 482,182.4 518,186.6 554,185.8 590,187.5 626,185.8"/>
+        <circle cx="122" cy="41.3" r="4" fill="var(--accent)"/><text x="130" y="38" class="lbl">175</text>
+        <circle cx="626" cy="185.8" r="4" fill="var(--accent)"/><text x="626" y="176" text-anchor="end" class="lbl">5</text>
+        <text x="50" y="210">17 Aug</text><text x="194" y="210" text-anchor="middle">14 Sep</text><text x="374" y="210" text-anchor="middle">19 Oct</text><text x="518" y="210" text-anchor="middle">16 Nov</text><text x="626" y="210" text-anchor="end">7 Dec*</text>
+      </svg></div>
+      <p class="src">Source: <code>crawler_hits</code>, bot = chatgpt-user (a person's ChatGPT session fetching our page live), calendar weeks. *Last week partial (7–12 Dec).</p>
+    </figure>
+    <div class="grid2">
+      <div class="tbl"><table>
+        <thead><tr><th>Fact</th><th>Source, period</th></tr></thead>
+        <tbody>
+          <tr><td>Google referrals ~117/week in early Sep; ~16/week now (72 in 31 days)</td><td>Your Vercel dashboard 6 Sep (tracker); Vercel 12 Nov–12 Dec</td></tr>
+          <tr><td>Google clicks 72/day on 20 Sep, 5 on 23 Sep; average position 10.8 → 40.3</td><td>Search Console, recorded 2 Nov; not re-read</td></tr>
+          <tr><td>407 of 522 Vercel visitors are bots (no referrer, China/Singapore/US, one page each)</td><td>Vercel, 12 Nov–12 Dec</td></tr>
+          <tr><td>Biggest human week: 50 visitors to Trail Intercasteller in its race week</td><td>Vercel, week of 23 Nov</td></tr>
+          <tr><td>AI tools sent 2 visits in 31 days; ask box last used 20 Sep</td><td>Vercel; <code>intent_log</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Judgement</th><th>Rests on</th></tr></thead>
+        <tbody>
+          <tr><td>The Google demotion is the main cause</td><td>Timing (23 Sep, a day before Google's spam update) and size (about −90%)</td></tr>
+          <tr><td>The frozen calendar deepened the slide; it did not start it</td><td>ChatGPT fetches had already fallen from 175 to 57 a week before 5 Oct</td></tr>
+          <tr><td>Running out of races made it worse; 2027 should help</td><td>Sitemap went from 226 to 98 pages; people search one race by name in its race week</td></tr>
+          <tr><td>Vercel's headline total overstates people about 4×</td><td>78% of visitors look like bots</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I need from you</h2>
+    <ol class="asks">
+      <li><b>Approve merging the November safeguards before the 21 Dec scrape.</b> I rebase them onto today's 2027 change and refresh the reference races (they expire 20 Dec). You then add two GitHub settings and confirm one test-failure email arrives. <span class="who">Dima approves · me to merge · by 19 Dec</span></li>
+      <li><b>Approve merging the past-race-pages fix.</b> Finished races currently show "page not found" to people and AI tools that arrive by name. <span class="who">Dima approves · me to merge · by 19 Dec</span></li>
+      <li><b>Read six numbers in Google Search Console (10 minutes).</b> They show whether the demotion is still in force and whether "2027" searches start landing. The checklist is in the drawer below. <span class="who">Dima · by 21 Dec</span></li>
+      <li><b>Decide what this is: a product, or a learning project.</b> Three months, no sustained users. The audience levers left are distribution: race-week links from organisers and clubs, plus original content on the top 30 races. <span class="who">Dima · next review</span></li>
+    </ol>
+  </section>
+
+  <details>
+    <summary>Search Console and Bing: what to read (needs your login)</summary>
+    <div>
+      <p><b>Google Search Console</b>, property trailraces.cat:</p>
+      <ul>
+        <li>Performance → Search results → Date: Last 6 months → Dates tab. Have clicks recovered at all since 23 Sep?</li>
+        <li>Same report → Queries → filter "Query contains 2027". Do impressions appear now that 2027 is live?</li>
+        <li>Same report → Pages. Average position of <code>/race/</code> pages, against 8.6 in early September.</li>
+        <li>Indexing → Pages. Indexed count, and how many are "Not found (404)".</li>
+        <li>Settings → Crawl stats. Share of responses that are 404.</li>
+        <li>Security &amp; Manual actions → Manual actions. Confirm there are none.</li>
+      </ul>
+      <p><b>Bing Webmaster Tools:</b> Search Performance, last 3 months. URL Submission → IndexNow, where today's 394 URLs should appear. Backlinks.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Crawler traffic by week, August to December</summary>
+    <div>
+      <div class="tbl"><table>
+        <thead><tr><th>Week</th><th>ChatGPT users</th><th>OpenAI search bot hits / race pages</th><th>Googlebot</th><th>Bingbot</th></tr></thead>
+        <tbody>
+          <tr><td>17 Aug</td><td class="num">17</td><td class="num">185 / 135</td><td class="num">118 / 60</td><td class="num">9 / 0</td></tr>
+          <tr><td>24 Aug</td><td class="num">130</td><td class="num">592 / 213</td><td class="num">599 / 187</td><td class="num">14 / 0</td></tr>
+          <tr><td>31 Aug</td><td class="num">175</td><td class="num">82 / 7</td><td class="num">259 / 79</td><td class="num">144 / 95</td></tr>
+          <tr><td>7 Sep</td><td class="num">126</td><td class="num">350 / 187</td><td class="num">155 / 52</td><td class="num">110 / 39</td></tr>
+          <tr><td>14 Sep</td><td class="num">68</td><td class="num">276 / 41</td><td class="num">145 / 43</td><td class="num">117 / 48</td></tr>
+          <tr><td>21 Sep</td><td class="num">65</td><td class="num">1,376 / 179</td><td class="num">104 / 34</td><td class="num">113 / 55</td></tr>
+          <tr><td>28 Sep</td><td class="num">57</td><td class="num">523 / 96</td><td class="num">108 / 38</td><td class="num">204 / 112</td></tr>
+          <tr><td>5 Oct</td><td class="num">49</td><td class="num">278 / 40</td><td class="num">96 / 29</td><td class="num">241 / 88</td></tr>
+          <tr><td>12 Oct</td><td class="num">49</td><td class="num">347 / 56</td><td class="num">205 / 56</td><td class="num">152 / 69</td></tr>
+          <tr><td>19 Oct</td><td class="num">49</td><td class="num">688 / 79</td><td class="num">210 / 90</td><td class="num">175 / 77</td></tr>
+          <tr><td>26 Oct</td><td class="num">28</td><td class="num">699 / 66</td><td class="num">150 / 46</td><td class="num">202 / 86</td></tr>
+          <tr><td>2 Nov</td><td class="num">15</td><td class="num">942 / 52</td><td class="num">312 / 124</td><td class="num">188 / 70</td></tr>
+          <tr><td>9 Nov</td><td class="num">9</td><td class="num">531 / 30</td><td class="num">182 / 74</td><td class="num">197 / 74</td></tr>
+          <tr><td>16 Nov</td><td class="num">4</td><td class="num">228 / 15</td><td class="num">275 / 95</td><td class="num">259 / 89</td></tr>
+          <tr><td>23 Nov</td><td class="num">5</td><td class="num">118 / 7</td><td class="num">280 / 88</td><td class="num">265 / 97</td></tr>
+          <tr><td>30 Nov</td><td class="num">3</td><td class="num">211 / 12</td><td class="num">296 / 96</td><td class="num">188 / 82</td></tr>
+          <tr><td>7 Dec (6 days)</td><td class="num">5</td><td class="num">494 / 32</td><td class="num">138 / 46</td><td class="num">153 / 75</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src">Source: <code>crawler_hits</code> (Supabase), calendar weeks. Google keeps crawling 100–300 pages a week, so it has not abandoned the site; it ranks it low.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Unmerged work and engineering debt</summary>
+    <div>
+      <ul>
+        <li><b>Post-incident safeguards</b> (2 Nov, 32 files, never committed). Now also needs a rebase onto today's scraper change, plus refreshed reference races.</li>
+        <li><b>Past race pages</b> (one commit, 5 Nov, never pushed). It keeps finished races' pages alive instead of "page not found". Needs a rebase onto today's change.</li>
+        <li><b>Offer date fix</b> (30 Sep). Fold it into the safeguards branch, then close it.</li>
+        <li><b>Two dead branches</b> (card-quality, multi-select): close them. First save the 18 loose documents on the main working copy, including the September audit.</li>
+        <li><b>Agent server usage:</b> 5 real searches in 90 days; 3 of them were our own checks. The ~400 monthly calls are mostly connection checks.</li>
+        <li><b>Housekeeping:</b> a personal health table (<code>whoop_daily</code>) sits in this project's database. It is not public, but it belongs in another project.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Sources, method and one correction</summary>
+    <div>
+      <ul>
+        <li>Two independent read-only reviews ran today, a CTO status and a web-analytics review, plus my own checks while shipping 2027.</li>
+        <li>Reached: Supabase tables (scrapes, races, crawler hits, agent-server logs, ask box), Vercel visitors for the last 31 days only (the free plan deletes older data), live site and agent server.</li>
+        <li>Not reached: Search Console, Bing Webmaster Tools, and Vercel before 12 Nov. Their figures above come from the 2 Nov tracker entry.</li>
+        <li><b>Correction:</b> the analytics review warned that locking the scrape-runs table "could block the scraper's own writes". That is wrong. The scraper writes with the service key, which bypasses the lock, and the prepared migration keeps public reads. It was tested on a local Postgres on 2 Nov.</li>
+        <li><b>Superseded:</b> the CTO review's top risk, "the calendar ends 31 Dec", was fixed by today's 2027 release.</li>
+      </ul>
+    </div>
+  </details>
+</main>
