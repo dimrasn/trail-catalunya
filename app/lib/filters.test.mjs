@@ -262,3 +262,12 @@ test('difficulty: R9 — a shared ?dif=vh+ link still means the top three levels
   const mixed = filtersFromParams(new URLSearchParams('dif=easy,vh%2B'))
   assert.deepEqual(mixed.difficulty, ['easy', 'very-hard', 'extreme', 'brutal'])
 })
+
+test('matchesProvince: a cross-province race (GIRONA/BARCELONA) matches either province', async () => {
+  const { matchesProvince } = await import('./filters.js')
+  const r = { province: 'GIRONA/BARCELONA' }
+  assert.equal(matchesProvince(r, ['GIRONA']), true)
+  assert.equal(matchesProvince(r, ['BARCELONA']), true)
+  assert.equal(matchesProvince(r, ['LLEIDA']), false)
+  assert.equal(matchesProvince({ province: 'LLEIDA' }, ['LLEIDA']), true)
+})

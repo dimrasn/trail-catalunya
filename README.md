@@ -28,7 +28,11 @@ scrape; `race_changes` is an append-only audit of what changed per run.
 **New town appears in a scrape** (its races show "drive TBD" until this runs):
 
 1. `python3 scripts/geocode-towns.py` (needs `GOOGLE_MAPS_API_KEY`)
-2. `python3 scripts/compute-drive-times.py` (same key)
+2. `python3 scripts/compute-drive-times.py` (same key). **No key?** Use the free
+   fallback instead of steps 1–2: `python3 scripts/compute-drive-times-osrm.py
+   "<Town>" … --write` (OpenStreetMap geocode + OSRM routing, calibrated against
+   the existing Google times; it refuses to write if the median error > 10%).
+   Source typos go in `data/town-corrections.json`, not in the drive-time file.
 3. `node scripts/backfill-towns.mjs` (needs the service-role key) — updates the
    `towns` table for MCP
 4. Commit the updated `data/towns-*.json` and push — the site rebuild picks
@@ -86,9 +90,9 @@ function URL.
 
 ## Scraper
 
-`supabase/functions/scrape-trails/` fetches the
-[2026 calendar](https://ultrescatalunya.com/calendari-trail-catalunya-2026),
-parses it, diffs against the DB, upserts, marks stale rows `REMOVED`, runs
+`supabase/functions/scrape-trails/` fetches the source's calendar page for the
+current year AND the next one (`calendari-trail-catalunya-<year>`, see
+`sources.ts`; next year's page may 404 until it is published), parses both, diffs against the DB, upserts, marks stale rows `REMOVED`, runs
 golden-row assertions, emails alerts on failure, and triggers a Vercel
 rebuild when data changed.
 

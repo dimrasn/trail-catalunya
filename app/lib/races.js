@@ -15,6 +15,7 @@ import townsGeocoded from '@/data/towns-geocoded.json'
 import { enrichmentForDisplay } from './enrichment.js'
 import { expectedMonthFromRows } from './format.js'
 import { tasteForDisplay, tasteSummary, tasteFlags, kidsFromTaste } from './taste.js'
+import { batchAppliesTo } from './edition.js'
 // Canonical taste artifact (plan v3, KTD1 — committed JSON bundled into the site
 // build; the MCP bundles the same file). Keyed by race_url::town.
 import tasteProfiles from '../../docs/enrichment/2026-batch/parsed/taste.json'
@@ -298,6 +299,8 @@ export async function getRaces() {
   // profile is non-fatal — the page renders fine without it (degrade-to-today).
   let tasteJoins = 0
   for (const ev of events) {
+    // 2026-batch data only for 2026 editions (app/lib/edition.js).
+    if (!batchAppliesTo(ev)) continue
     const profile = tasteByEvent.get(`${(ev.url || '').trim()}::${(ev.town || '').trim()}`)
     const t = tasteForDisplay(profile)
     if (t) { ev.taste = t; tasteJoins++ }
@@ -317,6 +320,7 @@ export async function getRaces() {
 
   // Attach reviewed route maps (event-level; several = the different distances).
   for (const ev of events) {
+    if (!batchAppliesTo(ev)) continue
     const routes = routesByEvent.get(`${(ev.url || '').trim()}::${(ev.town || '').trim()}`)
     if (routes && routes.length) ev.routes = routes
   }

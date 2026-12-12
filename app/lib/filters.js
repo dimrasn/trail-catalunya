@@ -176,9 +176,11 @@ export function matchesMonth(race, selected) {
   return selected.includes(race.date.slice(5, 7))
 }
 
+// A cross-province race is listed by the source as "GIRONA/BARCELONA" (2027
+// calendar: a point-to-point from Vallter to Barcelona). It matches either.
 export function matchesProvince(race, selected) {
   if (!selected.length) return true
-  return selected.includes(race.province)
+  return String(race.province || '').split('/').some(p => selected.includes(p.trim()))
 }
 
 // Event-scope difficulty (max km-effort → level word), mirroring the MCP's

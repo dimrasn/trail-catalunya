@@ -1,5 +1,26 @@
 # What changed
 
+## 2026-12-12 — 2027 calendar (branch `feat/calendar-2027`)
+
+- `supabase/functions/scrape-trails/parser.ts` — per-year calendar URLs; a column
+  the header does not name is absent (the 2027 table has no PREU column; the
+  default index read the town into `price`).
+- `supabase/functions/scrape-trails/sources.ts` + `sources_test.ts` (new) — scrape
+  current + next year; next-year 404 skipped, any other failure fails the run.
+- `supabase/functions/scrape-trails/index.ts` — uses it; records `pages` per run.
+- `app/lib/edition.js` + test, `supabase/functions/mcp/edition.ts` + test (new),
+  `app/lib/races.js`, `supabase/functions/mcp/tools.ts` — the 2026 enrichment
+  batch (taste, route maps) attaches only to 2026 editions.
+- `app/lib/filters.js`, `supabase/functions/mcp/filters_core.ts` + tests — a
+  "GIRONA/BARCELONA" race matches either province.
+- `data/town-corrections.json` — 6 source typos mapped to canonical towns.
+- `data/towns-geocoded.json`, `data/towns-drive-times.json` — 46 new towns via
+  `scripts/compute-drive-times-osrm.py` (new; calibration: factor 1.018, median
+  error 3.8%, p90 15.4% vs Google on 30 known towns). "Vallter 2000-Barcelona"
+  stays drive TBD (point-to-point).
+- `app/layout.js`, `app/page.js`, `app/opengraph-image.js` — "2026–27".
+- `README.md` — two-page scrape; free drive-time fallback.
+
 ## 2026-08-23 — Multi-select filters integration branch
 
 Prepared `feat/multi-select-filters-clean` from current `main`, retaining the

@@ -200,3 +200,11 @@ Deno.test('not_before: a month-only race whose month is over is past too', () =>
   // 2 Nov: September is over; the current month still counts as upcoming.
   assertEquals(ids(applyFilters(evs, { not_before: '2026-11-02' })), ['no-month', 'nov-tba'])
 })
+
+Deno.test('province: a cross-province race (GIRONA/BARCELONA) matches either (mirror: app/lib/filters.test.mjs)', () => {
+  const both = [ev({ id: 'vallter-bcn', province: 'GIRONA/BARCELONA' })]
+  const idsOf = (xs: unknown[]) => (xs as Array<{ id: string }>).map((e) => e.id)
+  assertEquals(idsOf(applyFilters(both, { province: ['GIRONA'] }).kept), ['vallter-bcn'])
+  assertEquals(idsOf(applyFilters(both, { province: ['BARCELONA'] }).kept), ['vallter-bcn'])
+  assertEquals(idsOf(applyFilters(both, { province: ['LLEIDA'] }).kept), [])
+})

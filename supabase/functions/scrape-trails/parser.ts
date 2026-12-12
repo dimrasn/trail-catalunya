@@ -4,7 +4,22 @@
 import { DOMParser, Element } from 'jsr:@b-fuze/deno-dom@0.1.48'
 import { crypto } from 'jsr:@std/crypto@1'
 
-export const CALENDAR_URL = 'https://ultrescatalunya.com/calendari-trail-catalunya-2026'
+// The source publishes one page per calendar year. We scrape the current year
+// and the next one, so a new season appears as soon as the source publishes it
+// (2026-12-12: the 2027 page had been live for weeks while we only read 2026).
+// The next year's page may not exist yet — calendarUrls() marks it optional.
+export const CALENDAR_URL_FOR = (year: number) =>
+  `https://ultrescatalunya.com/calendari-trail-catalunya-${year}`
+// Back-compat for scripts and tests that import the single URL.
+export const CALENDAR_URL = CALENDAR_URL_FOR(2026)
+
+export function calendarUrls(now: Date): Array<{ year: number; url: string; optional: boolean }> {
+  const y = now.getUTCFullYear()
+  return [
+    { year: y, url: CALENDAR_URL_FOR(y), optional: false },
+    { year: y + 1, url: CALENDAR_URL_FOR(y + 1), optional: true },
+  ]
+}
 
 // Catalan month name → month number
 const MONTH_MAP: Record<string, number> = {
@@ -194,9 +209,12 @@ export async function computeRaceHash(race: {
   return full.slice(0, 12)
 }
 
+// With a header row, a column the header does not name is ABSENT (-1), never
+// guessed from DEFAULT_COL_INDEX. 2026-12-12: the 2027 table has no PREU
+// column, so the default price index (3) silently read the TOWN into `price`.
 function resolveColumnIndices(headerCells: Element[]): typeof DEFAULT_COL_INDEX {
-  const indices = { ...DEFAULT_COL_INDEX }
-  if (headerCells.length === 0) return indices
+  if (headerCells.length === 0) return { ...DEFAULT_COL_INDEX }
+  const indices = { date: -1, name: -1, dist_elev: -1, price: -1, town: -1, province: -1 }
 
   headerCells.forEach((cell, i) => {
     const text = stripAccents(cell.textContent?.trim().toUpperCase() || '')
@@ -210,6 +228,9 @@ function resolveColumnIndices(headerCells: Element[]): typeof DEFAULT_COL_INDEX 
       }
     }
   })
+  // A header that names neither the date nor the race is not one we
+  // understand — fall back to the known layout rather than read nothing.
+  if (indices.date < 0 || indices.name < 0) return { ...DEFAULT_COL_INDEX }
   return indices
 }
 
@@ -287,10 +308,10 @@ export async function parseCalendar(html: string): Promise<Race[]> {
         if (cells.length < 5) continue
 
         const cellText = (idx: number): string =>
-          idx < cells.length ? (cells[idx].textContent?.trim() || '') : ''
+          idx >= 0 && idx < cells.length ? (cells[idx].textContent?.trim() || '') : ''
 
         const dateRaw = cellText(colIdx.date)
-        const nameCell = colIdx.name < cells.length ? cells[colIdx.name] : null
+        const nameCell = colIdx.name >= 0 && colIdx.name < cells.length ? cells[colIdx.name] : null
         const distRaw = cellText(colIdx.dist_elev)
         const price = cellText(colIdx.price)
         const town = cellText(colIdx.town)

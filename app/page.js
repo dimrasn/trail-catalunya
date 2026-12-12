@@ -49,7 +49,7 @@ function eventsJsonLd(races) {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Trail running races in Catalunya 2026',
+    name: 'Trail running races in Catalunya 2026–27',
     numberOfItems: items.length,
     itemListElement: items,
   }

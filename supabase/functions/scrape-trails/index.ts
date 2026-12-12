@@ -8,7 +8,8 @@
 // `supabase functions invoke scrape-trails`.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { CALENDAR_URL, parseCalendar, type Race } from './parser.ts'
+import type { Race } from './parser.ts'
+import { fetchAllCalendars, HttpError, type PageReport } from './sources.ts'
 import { computeChanges, summarize, type DbRaceRow, sanityBaseline } from './diff.ts'
 import { runGoldenAssertions } from './golden.ts'
 import { sendAlert } from '../_shared/email.ts'
@@ -50,7 +51,7 @@ async function fetchPage(url: string): Promise<string> {
         'Accept-Language': 'ca,en;q=0.9',
       },
     })
-    if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`)
+    if (!res.ok) throw new HttpError(res.status, url)
     return await res.text()
   } finally {
     clearTimeout(timer)
@@ -240,17 +241,17 @@ Deno.serve(async (req) => {
 
   const runId = runRow.id
   let rowsParsed = 0
+  let pages: PageReport[] = []
   let rowsUpserted = 0
   let rowsRemoved = 0
   let changeSummary = { added: 0, changed: 0, removed: 0, re_added: 0 }
   let deployHookTriggered = false
 
   try {
-    // 1. Fetch
-    const html = await fetchPage(CALENDAR_URL)
-
-    // 2. Parse
-    const races = await parseCalendar(html)
+    // 1–2. Fetch + parse the current year's page and next year's (if published).
+    const fetched = await fetchAllCalendars(fetchPage, new Date(startedAtMs))
+    pages = fetched.pages
+    const races = fetched.races
     rowsParsed = races.length
     if (rowsParsed === 0) {
       throw new Error('Parser returned 0 rows — possible HTML structure change')
@@ -353,6 +354,7 @@ Deno.serve(async (req) => {
         diff_report: JSON.stringify({
           ...changeSummary,
           deploy_hook_triggered: deployHookTriggered,
+          pages,
         }),
       })
       .eq('id', runId)
@@ -365,6 +367,7 @@ Deno.serve(async (req) => {
         rows_removed: rowsRemoved,
         changes: changeSummary,
         deploy_hook_triggered: deployHookTriggered,
+        pages,
         status: 'success',
         duration_ms: durationMs,
       }),

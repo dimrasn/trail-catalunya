@@ -11,6 +11,14 @@
     "lat": 41.4944,
     "lng": 2.2958
   },
+  "Alforja": {
+    "lat": 41.21,
+    "lng": 0.9751
+  },
+  "Alguaire": {
+    "lat": 41.7361,
+    "lng": 0.5859
+  },
   "Alpens": {
     "lat": 42.0,
     "lng": 2.0833
@@ -26,6 +34,14 @@
   "Artés": {
     "lat": 41.7833,
     "lng": 1.95
+  },
+  "Barruera": {
+    "lat": 42.5054,
+    "lng": 0.8009
+  },
+  "Begues": {
+    "lat": 41.3328,
+    "lng": 1.9255
   },
   "Begur": {
     "lat": 41.9547,
@@ -51,17 +67,33 @@
     "lat": 41.6744,
     "lng": 2.7903
   },
+  "Bonmatí": {
+    "lat": 41.9704,
+    "lng": 2.6655
+  },
   "Bràfim": {
     "lat": 41.25,
     "lng": 1.2333
+  },
+  "Cabrera de Mar": {
+    "lat": 41.5277,
+    "lng": 2.3925
   },
   "Cabrils": {
     "lat": 41.5167,
     "lng": 2.3667
   },
+  "Calldetenes": {
+    "lat": 41.9258,
+    "lng": 2.2834
+  },
   "Campins": {
     "lat": 41.7234,
     "lng": 2.4651
+  },
+  "Camós": {
+    "lat": 42.094,
+    "lng": 2.7674
   },
   "Cardedeu": {
     "lat": 41.6333,
@@ -71,6 +103,10 @@
     "lat": 41.8833,
     "lng": 2.8833
   },
+  "Castellar del Vallès": {
+    "lat": 41.6183,
+    "lng": 2.0879
+  },
   "Castellbò": {
     "lat": 42.3333,
     "lng": 1.35
@@ -79,21 +115,45 @@
     "lat": 41.6493,
     "lng": 0.9026
   },
+  "Cercs": {
+    "lat": 42.1464,
+    "lng": 1.8606
+  },
   "Coll de Nargó": {
     "lat": 42.15,
     "lng": 1.3167
+  },
+  "Cornellà de Terri": {
+    "lat": 42.1104,
+    "lng": 2.8321
   },
   "Cornudella de Monsant": {
     "lat": 41.25,
     "lng": 0.9167
   },
+  "Creixell": {
+    "lat": 41.1677,
+    "lng": 1.4407
+  },
   "Cànoves i Samalús": {
     "lat": 41.6833,
     "lng": 2.35
   },
+  "El Papiolet": {
+    "lat": 41.283,
+    "lng": 1.5279
+  },
   "El Perelló": {
     "lat": 40.8755,
     "lng": 0.7114
+  },
+  "El Pinell de Brai": {
+    "lat": 41.0171,
+    "lng": 0.5152
+  },
+  "Espolla": {
+    "lat": 42.3893,
+    "lng": 2.9994
   },
   "Font-rubí": {
     "lat": 41.4167,
@@ -127,6 +187,10 @@
     "lat": 41.8167,
     "lng": 2.2333
   },
+  "Hostalric": {
+    "lat": 41.7452,
+    "lng": 2.6331
+  },
   "Isòvol": {
     "lat": 42.35,
     "lng": 1.8333
@@ -143,9 +207,17 @@
     "lat": 41.2667,
     "lng": 1.6
   },
+  "L'Espluga de Francolí": {
+    "lat": 41.3965,
+    "lng": 1.1023
+  },
   "L'Espunyola": {
     "lat": 42.05,
     "lng": 1.7833
+  },
+  "L'Hospitalet de l'Infant": {
+    "lat": 40.9996,
+    "lng": 0.9124
   },
   "La Cellera de Ter": {
     "lat": 41.95,
@@ -183,9 +255,17 @@
     "lat": 41.5167,
     "lng": 1.6833
   },
+  "La Torre de l'Espanyol": {
+    "lat": 41.1918,
+    "lng": 0.6263
+  },
   "Les Avellanes": {
     "lat": 41.8667,
     "lng": 0.8833
+  },
+  "Les Borges Blanques": {
+    "lat": 41.5203,
+    "lng": 0.8684
   },
   "Llagostera": {
     "lat": 41.8333,
@@ -203,13 +283,29 @@
     "lat": 42.4,
     "lng": 1.65
   },
+  "Lliçà d'Amunt": {
+    "lat": 41.6086,
+    "lng": 2.2395
+  },
   "Mas de Barberans": {
     "lat": 40.7333,
     "lng": 0.35
   },
+  "Mataró": {
+    "lat": 41.5398,
+    "lng": 2.4449
+  },
   "Menàrguens": {
     "lat": 41.7233,
     "lng": 0.7419
+  },
+  "Miami-Platja": {
+    "lat": 41.0102,
+    "lng": 0.9378
+  },
+  "Mollet del Vallès": {
+    "lat": 41.5393,
+    "lng": 2.2131
   },
   "Molló": {
     "lat": 42.3667,
@@ -239,6 +335,14 @@
     "lat": 42.1833,
     "lng": 2.4833
   },
+  "Olèrdola": {
+    "lat": 41.3214,
+    "lng": 1.7234
+  },
+  "Ordal": {
+    "lat": 41.3963,
+    "lng": 1.8521
+  },
   "Palamós": {
     "lat": 41.848,
     "lng": 3.1294
@@ -259,6 +363,10 @@
     "lat": 42.3167,
     "lng": 2.1
   },
+  "Polinyà": {
+    "lat": 41.5576,
+    "lng": 2.1567
+  },
   "Prades": {
     "lat": 41.3167,
     "lng": 1.0333
@@ -274,6 +382,10 @@
   "Puig-reig": {
     "lat": 41.8833,
     "lng": 1.8833
+  },
+  "Puigverd de Lleida": {
+    "lat": 41.5436,
+    "lng": 0.7334
   },
   "Refugi Lluis Estasen": {
     "lat": 42.1833,
@@ -295,6 +407,10 @@
     "lat": 41.1833,
     "lng": 1.4667
   },
+  "Roses": {
+    "lat": 42.2632,
+    "lng": 3.1755
+  },
   "Rosselló": {
     "lat": 41.6833,
     "lng": 0.8833
@@ -311,13 +427,25 @@
     "lat": 41.7833,
     "lng": 3.05
   },
+  "Salou": {
+    "lat": 41.0768,
+    "lng": 1.144
+  },
   "Salt": {
     "lat": 41.9768,
     "lng": 2.7925
   },
+  "Sant Andreu de la Barca": {
+    "lat": 41.45,
+    "lng": 1.972
+  },
   "Sant Boi de Llobregat": {
     "lat": 41.3461,
     "lng": 2.0386
+  },
+  "Sant Cugat Sesgarrigues": {
+    "lat": 41.3645,
+    "lng": 1.7531
   },
   "Sant Cugat del Vallès": {
     "lat": 41.4731,
@@ -326,6 +454,14 @@
   "Sant Feliu de Codines": {
     "lat": 41.6833,
     "lng": 2.1667
+  },
+  "Sant Feliu de Guíxols": {
+    "lat": 41.7839,
+    "lng": 3.0283
+  },
+  "Sant Feliu de Pallerols": {
+    "lat": 42.0758,
+    "lng": 2.5078
   },
   "Sant Fruitós de Bages": {
     "lat": 41.75,
@@ -351,9 +487,17 @@
     "lat": 42.0167,
     "lng": 2.8833
   },
+  "Sant Julià de Cerdanyola": {
+    "lat": 42.2234,
+    "lng": 1.8921
+  },
   "Sant Martí Vell": {
     "lat": 42.0,
     "lng": 2.8833
+  },
+  "Sant Pau de Ribes": {
+    "lat": 41.2665,
+    "lng": 1.7669
   },
   "Sant Sadurní d'Anoia": {
     "lat": 41.4247,
@@ -367,13 +511,33 @@
     "lat": 41.8167,
     "lng": 2.9833
   },
+  "Santa Eulàlia de Riuprimer": {
+    "lat": 41.911,
+    "lng": 2.1886
+  },
   "Santa Maria d'Oló": {
     "lat": 41.8756,
     "lng": 2.0336
   },
+  "Sitges": {
+    "lat": 41.2354,
+    "lng": 1.8114
+  },
+  "Subirats": {
+    "lat": 41.3952,
+    "lng": 1.8112
+  },
+  "Tamariu": {
+    "lat": 41.9204,
+    "lng": 3.2069
+  },
   "Tarragona": {
     "lat": 41.1189,
     "lng": 1.2445
+  },
+  "Terrassa": {
+    "lat": 41.563,
+    "lng": 2.01
   },
   "Torelló": {
     "lat": 41.8833,
@@ -395,9 +559,21 @@
     "lat": 42.0453,
     "lng": 3.1275
   },
+  "Tortosa": {
+    "lat": 40.811,
+    "lng": 0.5209
+  },
   "Tírvia": {
     "lat": 42.5667,
     "lng": 1.25
+  },
+  "Ulldecona": {
+    "lat": 40.5968,
+    "lng": 0.4475
+  },
+  "Utxesa": {
+    "lat": 41.4875,
+    "lng": 0.5125
   },
   "Vallfogona de Ripollès": {
     "lat": 42.2167,
@@ -406,6 +582,10 @@
   "Vallter": {
     "lat": 42.4167,
     "lng": 2.2667
+  },
+  "Vergós de Cervera": {
+    "lat": 41.6644,
+    "lng": 1.2998
   },
   "Vielha": {
     "lat": 42.7028,
@@ -430,6 +610,10 @@
   "Vilanova de l'Aguda": {
     "lat": 41.85,
     "lng": 1.2167
+  },
+  "Vilanova del Camí": {
+    "lat": 41.5625,
+    "lng": 1.6398
   },
   "Vilanova i la Geltrú": {
     "lat": 41.2231,

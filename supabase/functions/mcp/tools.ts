@@ -20,6 +20,7 @@ import tasteProfilesRaw from './taste.json' with { type: 'json' }
 // pattern grouping.ts uses for town-corrections. Keyed by source_url::town.
 import raceRoutesRaw from '../../../docs/enrichment/2026-batch/routes.json' with { type: 'json' }
 import type { ToolDef } from './protocol.ts'
+import { batchAppliesTo } from './edition.ts'
 
 // Slice-1 taste layer (plan v3) — the same committed artifact the site bundles,
 // keyed by race_url::town. Missing profile is non-fatal (taste: null).
@@ -121,7 +122,11 @@ async function loadEventsAndFreshness(): Promise<{
   const events: EnrichedEvent[] = groupRowsIntoEvents((racesRes.data || []) as RaceRow[]).map(
     (e) => {
       const maxEff = eventKmEffort(e.distances)
-      const tasteProfile = tasteByEvent.get(`${(e.url || '').trim()}::${(e.town || '').trim()}`)
+      // 2026-batch taste + routes only for 2026 editions (./edition.ts).
+      const inBatch = batchAppliesTo(e)
+      const tasteProfile = inBatch
+        ? tasteByEvent.get(`${(e.url || '').trim()}::${(e.town || '').trim()}`)
+        : undefined
       return {
         ...e,
         // Backfill kidsRun from an organizer-stated kids race the race NAME misses.
@@ -145,7 +150,7 @@ async function loadEventsAndFreshness(): Promise<{
         drive_minutes_from_barcelona: townMap.get(e.town)?.drive_minutes_from_barcelona ?? null,
         registration_status: 'unknown — verify at url',
         enriched_facts: enrichedFactsForMcp(enrichMap.get(`${e.url}::${e.town}`)),
-        routes: routesByEvent.get(`${(e.url || '').trim()}::${(e.town || '').trim()}`) ?? null,
+        routes: inBatch ? (routesByEvent.get(`${(e.url || '').trim()}::${(e.town || '').trim()}`) ?? null) : null,
       }
     },
   )

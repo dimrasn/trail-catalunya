@@ -14,7 +14,7 @@ const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-sans' })
 const plexMono = IBM_Plex_Mono({ weight: ['500', '600'], subsets: ['latin'], variable: '--font-mono' })
 
-const TITLE = 'Trail Races in Catalunya 2026 — Calendar with Drive Times from Barcelona'
+const TITLE = 'Trail Races in Catalunya 2026–27 — Calendar with Drive Times from Barcelona'
 const DESCRIPTION =
   'Find the trail race that fits you: 200+ races in Catalunya, filterable by ' +
   'drive time from Barcelona, distance, elevation gain and month. Updated weekly.'

@@ -111,7 +111,8 @@ export function applyFilters<T extends FilterableEvent>(
       if (f.drive_min != null && dm < f.drive_min) return false
       if (f.drive_max != null && dm > f.drive_max) return false
     }
-    if (provinceSet && !provinceSet.has(e.province.toUpperCase())) return false
+    // "GIRONA/BARCELONA" (cross-province race) matches either — mirrors app/lib/filters.js.
+    if (provinceSet && !e.province.toUpperCase().split('/').some((p) => provinceSet.has(p.trim()))) return false
     if (f.kids_run && !e.kidsRun) return false
     if (f.night && !e.taste_flags?.night) return false
     if (f.difficulty?.length && !eventMatchesDifficulty(e.distances, f.difficulty)) return false

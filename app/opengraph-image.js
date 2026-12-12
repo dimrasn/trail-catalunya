@@ -7,7 +7,7 @@ import { ImageResponse } from 'next/og'
 // custom properties — this file has to be kept in step with app/fdr.css by hand.
 // The two difficulty chips are ramp values from app/lib/semantics.js and are
 // unchanged by the palette cutover.
-export const alt = 'Trail Catalunya 2026 — find the race that fits you, with drive times from Barcelona'
+export const alt = 'Trail Catalunya 2026–27 — find the race that fits you, with drive times from Barcelona'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -28,7 +28,7 @@ export default function Image() {
         }}
       >
         <div style={{ display: 'flex', fontSize: 30, color: '#A8412A', letterSpacing: '0.1em', marginBottom: 24, fontWeight: 700 }}>
-          TRAIL CATALUNYA 2026
+          TRAIL CATALUNYA 2026–27
         </div>
         <div style={{ display: 'flex', fontSize: 64, fontWeight: 700, lineHeight: 1.15, marginBottom: 28 }}>
           Find the race that fits
