@@ -29,6 +29,9 @@ Created 2026-08-23. Review weekly, alongside the Monday scrape.
 | L5 | Add the golden assertion so a new town missing geocode/drive time fails loudly (R11). Must cover **both** consumers per R7 — Supabase check post-scrape, and a build/CI check on the committed JSON caches. | agent | with location plan | open |
 | L6 | Redirect map for every slug that moves when the naming rule changes (R9). Must exist before the identity plan ships. | agent | with identity plan | open |
 | L7 | Mirror all identity/date changes into `supabase/functions/mcp/grouping.ts` with parity tests (R8). A code-only MCP deploy is required — `taste.json` untouched, so the inline-size trap does not apply. | agent | with identity plan | open |
+| L22 | **Switch on the Monday alarm.** Pull request `chore/scrape-freshness-alarm` open since 2026-12-25. In order: set repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`; merge; set `FRESHNESS_DRILL=1`, confirm the GitHub email from the next scheduled 06:05 UTC run reached Dima, delete the variable. Steps in `AGENTS.md` "Monitoring". | Dima (yes on each), agent | 2027-01-03 merge · 2027-01-05 drill | open |
+| L23 | **Lock `scrape_runs`.** Row-level security is off and the public key can insert, update and delete, so a fake "success" row can silence the alarm and change "Last updated". SQL written, not applied: `supabase/migrations/20261225120000_scrape_runs_lock.sql`. Apply through the SQL editor, never `db push`. | Dima (yes), agent | 2027-01-05 | open |
+| L24 | **Email alerts from the scrape function: leave off or set up.** `RESEND_API_KEY`, `ALERT_FROM`, `ALERT_TO` are not set, so `sendAlert` has never sent anything. Recommendation: leave off — the GitHub alarm reports the fact; set up a mail provider only if the failure reason is wanted in the email. | Dima | 2027-01-08 | open |
 
 ## Carried from the audit, not yet scheduled
 

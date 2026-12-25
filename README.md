@@ -130,6 +130,9 @@ Required Edge Function secrets (`supabase secrets set …`):
   for the cron.
 - `VERCEL_DEPLOY_HOOK_URL` — Vercel deploy hook (no committed fallback).
 - `RESEND_API_KEY`, `ALERT_FROM`, `ALERT_TO` — email alerts (no-op if unset).
+  **Not set** as of 2026-12-25, so the function sends no email. The alarm that
+  reports a missed Monday is the GitHub workflow `scrape-freshness`
+  (`AGENTS.md`, "Monitoring").
 
 ### Manual run
 

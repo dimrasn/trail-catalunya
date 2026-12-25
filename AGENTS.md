@@ -18,7 +18,7 @@ all differ from your training data. Read the relevant guide in
    `docs/open-loops.md`.
 3. `## Deployment state` below — what's live vs built-but-NOT-deployed.
 
-**INCIDENT 2026-11-02 — calendar frozen 5 weeks, fixed same day (`2cf4873`).** Scrapes failed every Monday 2026-10-05 → 11-02 (sanity gate counted ~209 finished races in its baseline; finished races are only removed by a successful run, so it could never recover). Last good scrape before the fix: 2026-09-28. Nobody noticed for 5 weeks: check whether `sendAlert` emails ever arrived. Fixes: `sanityBaseline()` = upcoming + undated rows; month-only races in a past month now hidden (site + MCP `not_before`); `enrichment_view_test` clock pinned (it had been failing since ~21 Sep, which blocked `deploy-mcp.sh`). Deployed: scrape-trails + MCP (build `2cf4873`, live-verified); forced scrape OK (300 rows, +22 / −115 / ~34 changed). Live homepage verified opening on November. Open: why the outage was silent; the "PAST RACES 0" counter; audit brief `outputs/2026-11-02_audit-handoff_v1.md`.
+**INCIDENT 2026-11-02 — calendar frozen 5 weeks, fixed same day (`2cf4873`).** Scrapes failed every Monday 2026-10-05 → 11-02 (sanity gate counted ~209 finished races in its baseline; finished races are only removed by a successful run, so it could never recover). Last good scrape before the fix: 2026-09-28. Nobody noticed for 5 weeks: no alert email was ever sent — `sendAlert` returns silently when `RESEND_API_KEY`, `ALERT_FROM` or `ALERT_TO` is missing, and none of the three is set (confirmed 2026-12-25; see "Monitoring" below for the alarm that replaces it). Fixes: `sanityBaseline()` = upcoming + undated rows; month-only races in a past month now hidden (site + MCP `not_before`); `enrichment_view_test` clock pinned (it had been failing since ~21 Sep, which blocked `deploy-mcp.sh`). Deployed: scrape-trails + MCP (build `2cf4873`, live-verified); forced scrape OK (300 rows, +22 / −115 / ~34 changed). Live homepage verified opening on November. Open: why the outage was silent; the "PAST RACES 0" counter; audit brief `outputs/2026-11-02_audit-handoff_v1.md`.
 
    **enrich-races is NOT live**: don't apply its migrations or "fix" its absence
    without the activation checklist.
@@ -344,6 +344,52 @@ checklist, in order:
 7. Apply the cron migration **last** (it schedules POSTs to the function —
    applying it first fires crons at a nonexistent endpoint).
 
+## Monitoring — the Monday alarm (added 2026-12-25, pull request open, NOT merged)
+
+The scrape function cannot report a run that never started, and its own email
+alerts are not configured (see "Provisioned infra"). The alarm is a GitHub
+Actions job outside Supabase: `.github/workflows/scrape-freshness.yml`, daily at
+06:05 UTC, runs `node scripts/check-scrape-freshness.mjs publication`. Two
+read-only requests with the public key: the newest successful row in
+`scrape_runs` and the newest `races.last_seen`. Both must be at or after the most
+recent Monday 05:00 UTC, or the job fails and GitHub emails whoever last edited
+the workflow's `cron` line. It fails again every day until fixed. Rules and 22
+tests: `app/lib/scrapeFreshnessCheck.js` / `.test.mjs`.
+
+To switch it on, in this order (each needs Dima's yes):
+1. Set the two repository variables (public values from `.env.local`):
+   `gh variable set SUPABASE_URL -R dimrasn/trail-catalunya --body "$NEXT_PUBLIC_SUPABASE_URL"`
+   and the same for `SUPABASE_ANON_KEY`. **Before the merge** — without them the
+   job fails every morning with "not set".
+2. Merge the pull request. A scheduled workflow runs only from `main`.
+3. Drill: set repository variable `FRESHNESS_DRILL=1`, let the next SCHEDULED
+   06:05 UTC run fail, Dima confirms the GitHub email arrived, delete the
+   variable. A manual "Run workflow" proves delivery only to whoever clicked.
+4. Apply `supabase/migrations/20261225120000_scrape_runs_lock.sql` through the
+   SQL editor (below). Until then anyone with the public key can insert a fake
+   "success" row and silence the alarm.
+
+Known limits: GitHub may start a scheduled job late; GitHub disables schedules
+in public repos after 60 days without repository activity (the workflow tries to
+re-enable itself; that this resets the timer is unproven); the alarm proves a run
+was published, not that the published data is right. The copied files mention
+`site-delivery.yml` and `scripts/check-monitor-ran.mjs` — both were left out on
+purpose (they need data only the unshipped scraper rework writes) and live as
+untracked files in the `trail-catalunya-safeguards` worktree.
+
+## Database changes — never `supabase db push`
+
+Never run `supabase db push` or `supabase migration up` against this project.
+The database's migration history does not match `supabase/migrations/`
+(`list_migrations`, 2026-12-25): it holds 12 entries under different timestamps,
+three of them with no file here (`create_web_search_cache`, `create_whoop_daily`,
+`seo_readings_weekly`), while four files here have no entry — two applied by
+hand (`crawler_hits`, `intent_log_six_difficulty_levels`), two deliberately NOT
+applied (`20260623120000_race_enrichment.sql`, `20260623120500_schedule_enrich.sql`)
+— plus `20261225120000_scrape_runs_lock.sql`, waiting for Dima's yes. A push would
+try to run all of them. Apply one statement block at a time through the Supabase
+SQL editor, after Dima's yes, and commit the same SQL as a file for the record.
+
 ## Provisioned infra (names only — values live in Supabase/Vercel dashboards)
 
 - Supabase project: `qaebfhbdfjvzhmvcjroz`.
@@ -351,8 +397,17 @@ checklist, in order:
   team `team_pN0P95wmwoYttZ31w3tnMCio`); prod alias `trail-catalunya.vercel.app`;
   custom domain `trailraces.cat` (+ `www` 308→apex), registrar DonDominio.
 - GitHub: `dimrasn/trail-catalunya`, deploys from `main`.
-- Edge Function secrets: `SCRAPE_SECRET`, `RESEND_API_KEY`, `ALERT_FROM`,
-  `ALERT_TO`, `VERCEL_DEPLOY_HOOK_URL`; future: `ANTHROPIC_API_KEY`, `ENRICH_SECRET`.
+- Edge Function secrets, as set (`supabase secrets list`, 2026-12-25):
+  `SCRAPE_SECRET`, `VERCEL_DEPLOY_HOOK_URL`, plus Supabase's own defaults.
+  **NOT set: `RESEND_API_KEY`, `ALERT_FROM`, `ALERT_TO`** — so the function's own
+  email alerts send nothing (this file said they were provisioned until
+  2026-12-25; that was wrong). Leaving them off is the recommendation: the
+  GitHub alarm below covers it. Future: `ANTHROPIC_API_KEY`, `ENRICH_SECRET`.
+- Edge Function versions (`list_edge_functions`, 2026-12-25): `mcp` version 28,
+  `scrape-trails` version 11. Other sessions deploy independently — check again
+  before naming a release.
+- GitHub repository variables (public values, for the alarm): `SUPABASE_URL`,
+  `SUPABASE_ANON_KEY` — **not set yet** on 2026-12-25; optional `FRESHNESS_DRILL`.
 - Vault secrets (pg_cron auth): `scrape_secret`, `scrape_trails_url`; future:
   `enrich_secret`, `enrich_races_url`.
 - Cron jobs: `scrape-trails-weekly` (Mon 05:00 UTC); future `enrich-races-weekly`
