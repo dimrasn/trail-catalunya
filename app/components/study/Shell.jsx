@@ -50,7 +50,7 @@ export function Hero({ total, shown }) {
 export function SiteFooter({ lastUpdated }) {
   return (
     <footer>
-      Data from ultrescatalunya.com · Drive times from Plaça Glòries, Barcelona (estimated)
+      Data from <a href="https://ultrescatalunya.com" rel="noopener">ultrescatalunya.com</a> · Drive times from Plaça Glòries, Barcelona (estimated)
       <br />
       Last updated {lastUpdated} · <a href="/about">Why I built this</a> · <a href="/for-agents">For AI agents</a>
     </footer>

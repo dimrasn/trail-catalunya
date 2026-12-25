@@ -42,21 +42,42 @@ all differ from your training data. Read the relevant guide in
    drive time is null until the "New town" runbook (README) is run. The
    site→towns migration is deliberately deferred (enrichment plan, Scope Boundaries).
 
-## Deployment state (last verified 2026-11-02)
+## Deployment state (last verified 2026-12-25)
 
-**Past-race pages + slug aliases — BUILT on `fix/past-race-pages`, NOT merged (2026-11-02).**
+**Past-race pages + slug aliases — pull request open from `fix/keep-retired-pages`, NOT merged (2026-12-25).**
+Hard date: merge before Mon 2027-01-04 05:00 UTC, when the 2026 calendar leaves the
+source and 177 rows / 98 events retire. Merge = production deploy; Dima merges.
 Race URLs used to 404 the Monday after the event (REMOVED rows leave `getRaces()`,
-`dynamicParams=false`); 90 such URLs were still drawing ~1,000 bot fetches a month
-(`docs/seo/tracker.md`, 2026-11-02 rows). Now `getRetiredRaces(live)` rebuilds
-every REMOVED event whose page was ever public (last seen ≥ 2026-08-20, no
-collision with a live event — a live event always keeps its slug), the page shows
-a "Past edition" / "No longer listed" ribbon (Event JSON-LD kept for past editions,
-dropped for unlisted), the sitemap lists them at priority 0.3, and an unknown slug
-308s to the one id it loosely matches (`moontrail-llavaneres` → `moon-trail-llavaneres`)
-or 404s. Pure rules + tests in `app/lib/pastRaces.js`; node suite 144. Homepage
-and MCP untouched (retired events never enter `getRaces()`). Merge = deploy.
+`dynamicParams=false`). Now `getRetiredRaces(live)` rebuilds every REMOVED or
+SUSPESA event whose page was ever public (last seen ≥ 2026-08-20, no collision with
+a live event — a live event always keeps its slug), the page shows a "Past edition" /
+"No longer listed" / "Suspended" ribbon (Event JSON-LD kept for past editions,
+dropped for unlisted and suspended), the sitemap lists them at priority 0.3, and an
+unknown slug 308s to the one id it loosely matches (`La_Dragonera-Trail` →
+`la-dragonera-trail`) or 404s. Pure rules + tests in `app/lib/pastRaces.js`.
+Homepage and MCP untouched (retired events never enter `getRaces()`).
+- Built 2026-11-02 as `5d3469d` on `fix/past-race-pages`, cherry-picked onto main
+  2026-12-25 with three additions: the 2026-batch edition gate on retired pages
+  (`batchAppliesTo`), a paged read (`app/lib/supabasePaging.js` — the API cuts at
+  1,000 rows silently; retired rows pass 1,000 in autumn 2027), and the source
+  credit as a link on the home and race pages.
+- **The ORDER of the retired read decides page addresses** — `last_seen` newest
+  first, then `date`, then `race_hash`. Do not swap it for a plain `race_hash`
+  order: checked against production on 2026-12-25, that moves 5 retired addresses
+  and breaks `/race/volta-a-la-maria-la-nocturna` at the rollover. Comment in
+  `app/lib/races.js` `getRetiredRaces`.
+- Numbers on 2026-12-25: 395 live pages + 149 retired (102 past, 42 no longer
+  listed, 5 suspended) = 544 race pages, sitemap 547 URLs. 186 retired events had a
+  public page; 37 of them are not rebuilt because a live event (the 2027 edition)
+  holds the same `race_url::town` and wins the address. Node suite 147.
+- Known address changes, not fixed here (live-pass slug rules, `docs/open-loops.md`
+  L21): at the 4 Jan rollover `/race/la-crematorrons` switches from the Riudecols
+  2026 race to the Castellar del Vallès 2027 race, and
+  `/race/la-crematorrons-castellar-del-valles` stops answering. Two pages retired
+  since 28 Sep come back under another distance's name (`espintrail`, not
+  `espintrail-vertical`; `mitja-matxicots`, not `rialp-matxicots`).
 Context: Google impressions collapsed on 23 Sep 2026 (spam update, 24 Sep) — see
-the tracker; the SEO loop's open decision is `docs/open-loops.md` L20.
+`docs/seo/tracker.md`; the SEO loop's open decision is `docs/open-loops.md` L20.
 
 **Design port (study identity) — merged to `main` 2026-09-12 (site auto-deploys).**
 The homepage renders the design study's layout on live data: masthead → hero →

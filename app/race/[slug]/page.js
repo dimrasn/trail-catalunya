@@ -552,7 +552,7 @@ export default async function RacePage({ params }) {
           {' · '}
           <Link href="/for-agents" style={{ textDecoration: 'underline', color: 'inherit' }}>For AI agents</Link>
         </p>
-        <p style={{ fontSize: '12px', color: 'var(--fdr-ink-faint)' }}>Data from ultrescatalunya.com · Drive times are estimates</p>
+        <p style={{ fontSize: '12px', color: 'var(--fdr-ink-faint)' }}>Data from <a href="https://ultrescatalunya.com" rel="noopener" style={{ textDecoration: 'underline', color: 'inherit' }}>ultrescatalunya.com</a> · Drive times are estimates</p>
       </footer>
     </main>
   )
