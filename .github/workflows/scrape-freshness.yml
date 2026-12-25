@@ -1,0 +1,74 @@
+# DATABASE PUBLICATION ALARM for the weekly scrape (fallback, 2026-12-13).
+#
+# Fails when Monday's 05:00 UTC scrape is not published in the database by the
+# 06:05 UTC check. Runs daily, so a missed Monday keeps failing (and emailing)
+# every day until fixed. Site delivery is a SEPARATE workflow (site-delivery.yml):
+# an unchanged scrape succeeds without rebuilding the site, so the two must not
+# share one alarm.
+#
+# WHO GETS THE EMAIL. For a scheduled run GitHub notifies the user who last
+# modified this file's `cron` line, per that user's notification settings.
+# Intended recipient: GitHub user `dimrasn`. Not assumed — proven only by the
+# scheduled drill: set repo variable FRESHNESS_DRILL=1, let the next SCHEDULED
+# 06:05 UTC run fail, confirm the email arrived, delete the variable. A manual
+# run proves delivery only to whoever pressed the button.
+#
+# A JOB THAT NEVER STARTS SENDS NOTHING. scripts/check-monitor-ran.mjs is the
+# check outside GitHub: run on Monday after 08:00 UTC, it requires a "schedule"
+# run created that Monday (Sunday's or a manual run never counts), checks this
+# workflow is still enabled, and re-checks the database itself.
+#
+# STAYING ON (UNPROVEN). GitHub disables schedules in public repos after 60 days
+# without repository activity. The last step calls the documented "enable a
+# workflow" endpoint; GitHub does NOT document that this resets the inactivity
+# timer, so treat it as unproven. The watcher above reports a disabled state.
+#
+# Needs repository VARIABLES (not secrets; both public): SUPABASE_URL,
+# SUPABASE_ANON_KEY. Optional: FRESHNESS_DRILL=1 for the scheduled drill.
+
+name: scrape-freshness
+
+on:
+  schedule:
+    - cron: '5 6 * * *' # daily 06:05 UTC; GitHub may start it late
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: 'Fail on purpose (proves delivery to YOU only, not the scheduled path)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # only for the unproven self-enable step below
+
+concurrency:
+  group: scrape-freshness
+  cancel-in-progress: false
+
+jobs:
+  publication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/check-scrape-freshness.mjs
+            app/lib/scrapeFreshnessCheck.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Monday's scrape is published in the database
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          DRILL: ${{ (inputs.drill || vars.FRESHNESS_DRILL == '1') && '1' || '0' }}
+        run: node scripts/check-scrape-freshness.mjs publication
+      - name: Self-enable (unproven effect on GitHub's 60-day idle timer)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/scrape-freshness.yml/enable"
