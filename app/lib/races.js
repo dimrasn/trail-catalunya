@@ -16,6 +16,8 @@ import { enrichmentForDisplay } from './enrichment.js'
 import { expectedMonthFromRows } from './format.js'
 import { tasteForDisplay, tasteSummary, tasteFlags, kidsFromTaste } from './taste.js'
 import { batchAppliesTo } from './edition.js'
+import { keepRetiredEvents, SITE_LAUNCH_ISO } from './pastRaces.js'
+import { fetchAllRows } from './supabasePaging.js'
 // Canonical taste artifact (plan v3, KTD1 — committed JSON bundled into the site
 // build; the MCP bundles the same file). Keyed by race_url::town.
 import tasteProfiles from '../../docs/enrichment/2026-batch/parsed/taste.json'
@@ -116,7 +118,9 @@ function parsePrice(priceStr) {
 // Grouping key: (race_url, town) — same as parse-csv.py used to do for
 // the static races.json. Two distances of "Volta a Peramola" in Peramola
 // with the same URL collapse into a single card with multiple chips.
-function groupRowsIntoEvents(rows) {
+// `reservedIds` lets a second grouping pass (retired races, see getRetiredRaces)
+// never steal a slug from the live pass: a live event always keeps its URL.
+function groupRowsIntoEvents(rows, reservedIds = []) {
   const groups = new Map()
   const order = []
 
@@ -132,7 +136,7 @@ function groupRowsIntoEvents(rows) {
     groups.get(key).push(row)
   }
 
-  const usedIds = new Set()
+  const usedIds = new Set(reservedIds)
   const events = []
 
   for (const key of order) {
@@ -253,6 +257,11 @@ function groupRowsIntoEvents(rows) {
     }
     if (soldOut) event.soldOut = true
     if (kidsRun) event.kidsRun = true
+    // When the scraper last saw any row of this event — the honest "as of"
+    // for a retired page, and the gate that keeps never-public events unminted.
+    const lastSeen = groupRows.reduce(
+      (m, r) => (r.last_seen && (!m || r.last_seen > m) ? r.last_seen : m), null)
+    if (lastSeen) event.lastSeen = lastSeen
 
     events.push(event)
   }
@@ -345,6 +354,56 @@ export async function getRaces() {
 
 // Get the timestamp of the most recent successful scrape, used in the
 // footer's "Last updated" label so users can see how fresh the data is.
+// Retired races: events the source calendar has dropped (status REMOVED) or
+// marks suspended (SUSPESA) whose page was public at some point — so their URLs
+// keep answering instead of 404ing the week after the event. They never appear on the homepage; they
+// exist for the people and assistants who arrive by name. Rules in
+// app/lib/pastRaces.js; the page says "past edition" / "no longer listed".
+export async function getRetiredRaces(liveEvents) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error(
+      'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set for the build',
+    )
+  }
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false },
+  })
+  // Paged: the API caps a request at 1,000 rows and cuts silently. Retired rows
+  // only ever grow (335 on 2026-12-25, ~512 after the 2026 calendar retires,
+  // past 1,000 once 2027 does), so this read walks every page. An error on any
+  // page throws.
+  //
+  // The ORDER decides page addresses, so do not change it casually. Row order
+  // picks an event's name (first non-kids row) and which of two same-named
+  // events gets the bare slug. Rule: the event seen most recently keeps the
+  // address (last_seen, newest first); inside an event, rows follow the calendar
+  // (date) like the live listing did; race_hash (the primary key) breaks ties so
+  // pages never overlap. Checked 2026-12-25 against production: this order keeps
+  // 147 of 149 retired addresses and every address the 2026 rows hold today,
+  // where a plain race_hash order moved 5 and broke one live address at rollover.
+  const data = await fetchAllRows((from, to) => supabase
+    .from('races')
+    .select('*')
+    .eq('source', 'ultrescatalunya')
+    .in('status', ['REMOVED', 'SUSPESA'])
+    .gte('last_seen', SITE_LAUNCH_ISO)
+    .order('last_seen', { ascending: false })
+    .order('date', { ascending: true, nullsFirst: false })
+    .order('race_hash', { ascending: true })
+    .range(from, to))
+
+  const grouped = groupRowsIntoEvents(data, liveEvents.map(e => e.id))
+  const retired = keepRetiredEvents(grouped, liveEvents)
+  for (const ev of retired) {
+    // 2026-batch data only for 2026 editions (app/lib/edition.js) — same gate
+    // as the live pass, so a retired 2027 page never inherits 2026 taste notes.
+    if (!batchAppliesTo(ev)) continue
+    const t = tasteForDisplay(tasteByEvent.get(`${(ev.url || '').trim()}::${(ev.town || '').trim()}`))
+    if (t) ev.taste = t
+  }
+  return retired
+}
+
 export async function getLastUpdated() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null
 
